@@ -671,5 +671,38 @@ sync(notes,'first');   /* แสดงโน้ตต้อนรับระห
 init();
 })();
 </script>
+<!-- ปุ่มเปลี่ยนหน้ากระดาน -->
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw,200px),1fr));column-gap:20px;align-items:start}
+.note.pg-off{display:none}
+#pager{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding-top:8px;color:var(--ink);font-weight:600}
+#pager button{border:1px solid var(--line);background:var(--field);color:var(--ink);font:inherit;padding:6px 14px;border-radius:999px;cursor:pointer}
+#pager button:disabled{opacity:.4;cursor:default}
+.screen #pager{display:none}
+</style>
+<script>
+(function(){
+  if(/[?&]screen=1/.test(location.search))return;  /* จอใหญ่เลื่อนเองเหมือนเดิม */
+  var PER=20, page=0;                              /* จำนวนข้อความต่อหน้า */
+  var cols=document.getElementById('cols'), wall=document.getElementById('wall');
+  var bar=document.createElement('div');bar.id='pager';
+  bar.innerHTML='<button type="button">‹ ก่อนหน้า</button><span></span><button type="button">หน้าถัดไป ›</button>';
+  document.getElementById('stage').after(bar);
+  var prev=bar.children[0], info=bar.children[1], next=bar.children[2];
+  function render(){
+    var list=cols.querySelectorAll('.note'), pages=Math.max(1,Math.ceil(list.length/PER));
+    page=Math.min(page,pages-1);
+    list.forEach(function(el,i){el.classList.toggle('pg-off',i<page*PER||i>=(page+1)*PER)});
+    info.textContent='หน้า '+(page+1)+' / '+pages;
+    prev.disabled=page===0;next.disabled=page===pages-1;
+  }
+  function go(p){page=p;render();wall.scrollTop=0}
+  prev.onclick=function(){go(page-1)};
+  next.onclick=function(){go(page+1)};
+  document.getElementById('send').addEventListener('click',function(){go(0)});
+  new MutationObserver(render).observe(cols,{childList:true});
+  render();
+})();
+</script>
 </body>
 </html>
