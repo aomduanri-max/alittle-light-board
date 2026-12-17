@@ -573,10 +573,15 @@ function sync(list,kind){
 }
 
 /* ---------- โหมดจอใหญ่: ข้อความล่าสุดเด่นมุมขวาล่าง + กระดานเลื่อนเองช้า ๆ วนกลับขึ้นบน ---------- */
+var spotIdx=0;
 function spotNext(){
-  if(!SCREEN||spotBusy||!spotQ.length)return;
+  if(!SCREEN||spotBusy)return;
+  var n=spotQ.shift();                 /* ข้อความใหม่ขึ้นก่อน */
+  if(!n&&notes.length){                /* ไม่มีข้อความใหม่ ก็วนโชว์ทั้งหมด */
+    n=notes[notes.length-1-(spotIdx++%notes.length)];
+  }
+  if(!n)return;
   spotBusy=true;
-  var n=spotQ.shift();
   spot.style.backgroundColor=n.color||COLORS[0];
   spot.querySelector('p').textContent=n.text;
   spot.querySelector('.by').textContent='— '+n.name;
@@ -584,7 +589,7 @@ function spotNext(){
   setTimeout(function(){
     spot.classList.remove('show');
     setTimeout(function(){spotBusy=false;spotNext()},500);
-  },spotQ.length>3?3500:6500);
+  },3000);                             /* 3000 = 3 วินาที */
 }
 var SPEED=26, pos=0, holdUntil=0, lastTs=0, endAt=0, jumping=false;
 ['wheel','touchstart','pointerdown','keydown'].forEach(function(ev){
