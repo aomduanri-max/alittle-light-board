@@ -274,6 +274,14 @@ textarea.fld{resize:none;flex:1 1 auto;min-height:64px}
   .bulb,.bk,.gl{animation:none !important}
   .bk,.gl{opacity:.35}
 }
+/* กล่องข้อความลอยโยกเบา ๆ */
+@media (prefers-reduced-motion:no-preference){
+  .note{animation:float var(--dur,5s) ease-in-out infinite}
+  .note.enter{animation:pop .6s cubic-bezier(.34,1.56,.64,1) both,float var(--dur,5s) ease-in-out .6s infinite}
+  .note:nth-child(3n+1){--dur:4.3s}
+  .note:nth-child(3n+2){--dur:5.7s}
+}
+@keyframes float{0%,100%{translate:0 0;rotate:-1.2deg}50%{translate:0 -7px;rotate:1.2deg}}
 </style>
 </head>
 <body>
