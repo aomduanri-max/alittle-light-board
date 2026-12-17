@@ -496,7 +496,10 @@ function useLocal(){
   sync(notes,'first');
 }
 var fails=0;
+var lastLoad=0;
+document.addEventListener('visibilitychange',function(){if(HAS&&!document.hidden&&Date.now()-lastLoad>10000)load()});
 async function load(){
+  lastLoad=Date.now();
   try{
     var r=await fetch(API+(API.indexOf('?')>-1?'&':'?')+'t='+Date.now());
     var j=await r.json();
@@ -512,9 +515,9 @@ async function load(){
     return false;
   }
 }
-/* โหลดข้อมูลซ้ำแบบกระจายเวลา (jitter) กันคนหลายร้อยเครื่องยิงพร้อมกัน: จอใหญ่ทุก 1 นาที มือถือทุก 3 นาที ถ้าโหลดไม่สำเร็จจะลองใหม่ถี่ขึ้น */
+/* โหลดข้อมูลซ้ำแบบกระจายเวลา (jitter): จอใหญ่ทุก 5-6 วินาที มือถือทุก 30-40 วินาที และโหลดทันทีเมื่อกลับมาที่หน้าเว็บ ถ้าโหลดครั้งแรกไม่สำเร็จจะลองใหม่ถี่ขึ้น */
 function poll(){
-  var d=mode==='shared'?(SCREEN?60000:180000)+Math.random()*20000:Math.min(30000,3000*Math.pow(2,fails))+Math.random()*2000;
+  var d=mode==='shared'?(SCREEN?5000:30000)+Math.random()*(SCREEN?1000:10000):Math.min(30000,3000*Math.pow(2,fails))+Math.random()*2000;
   setTimeout(async function(){
     if(!(document.hidden&&mode==='shared'))await load();
     poll();
