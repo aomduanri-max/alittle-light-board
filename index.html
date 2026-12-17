@@ -475,7 +475,7 @@ $('send').onclick=async function(){
         if(j&&j.error==='busy'&&a<2){await new Promise(function(res){setTimeout(res,1200+Math.random()*2000)});continue}
         break;
       }
-      if(!j||!j.ok){say(j&&j.error==='full'?'กระดานครบ '+MAX+' ข้อความแล้วค่ะ':j&&j.error==='limit'?'ส่งได้สูงสุด 3 ข้อความต่อเครื่องค่ะ':j&&j.error==='busy'?'ตอนนี้คนใช้งานเยอะ ลองกดส่งอีกครั้งนะคะ':'ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะคะ',false);$('send').disabled=false;return}
+      if(!j||!j.ok){say(j&&j.error==='full'?'กระดานครบ '+MAX+' ข้อความแล้วค่ะ':j&&j.error==='limit'?'ส่งได้สูงสุด 100 ข้อความต่อเครื่องค่ะ':j&&j.error==='busy'?'ตอนนี้คนใช้งานเยอะ ลองกดส่งอีกครั้งนะคะ':'ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะคะ',false);$('send').disabled=false;return}
       n.id=j.id;notes.push(n);
     }else{notes.push(n);try{localStorage.setItem('ll_notes',JSON.stringify(notes))}catch(e){}}
     mine.push(n.id);try{localStorage.setItem('ll_mine',JSON.stringify(mine.slice(-20)))}catch(e){}
