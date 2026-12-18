@@ -497,11 +497,13 @@ function useLocal(){
 }
 var fails=0;
 var lastLoad=0;
-document.addEventListener('visibilitychange',function(){if(HAS&&!document.hidden&&Date.now()-lastLoad>10000)load()});
+document.addEventListener('visibilitychange',function(){if(HAS&&!document.hidden&&Date.now()-lastLoad>4000)load()});
 async function load(){
   lastLoad=Date.now();
+  var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  var tm=setTimeout(function(){if(ctrl)ctrl.abort()},15000);   /* ถ้าเซิร์ฟเวอร์ไม่ตอบใน 15 วินาที ให้ยกเลิกแล้วลองใหม่ */
   try{
-    var r=await fetch(API+(API.indexOf('?')>-1?'&':'?')+'t='+Date.now());
+    var r=await fetch(API+(API.indexOf('?')>-1?'&':'?')+'t='+Date.now(),ctrl?{signal:ctrl.signal,cache:'no-store'}:{cache:'no-store'});
     var j=await r.json();
     if(!j||!j.notes)throw 0;
     notes=j.notes;mode='shared';fails=0;$('warn').style.display='none';
@@ -513,13 +515,13 @@ async function load(){
     fails++;
     if(mode!=='shared'){var w=$('warn');w.style.display='block';w.textContent='กำลังเชื่อมต่อกระดาน…'}
     return false;
-  }
+  }finally{clearTimeout(tm)}
 }
 /* โหลดข้อมูลซ้ำแบบกระจายเวลา (jitter): จอใหญ่ทุก 5-6 วินาที มือถือทุก 30-40 วินาที และโหลดทันทีเมื่อกลับมาที่หน้าเว็บ ถ้าโหลดครั้งแรกไม่สำเร็จจะลองใหม่ถี่ขึ้น */
 function poll(){
-  var d=mode==='shared'?(SCREEN?5000:30000)+Math.random()*(SCREEN?1000:10000):Math.min(30000,3000*Math.pow(2,fails))+Math.random()*2000;
+  var d=mode==='shared'?(SCREEN?4000:12000)+Math.random()*(SCREEN?1000:4000):Math.min(30000,3000*Math.pow(2,fails))+Math.random()*2000;
   setTimeout(async function(){
-    if(!(document.hidden&&mode==='shared'))await load();
+    try{if(SCREEN||!document.hidden||mode!=='shared')await load()}catch(e){}
     poll();
   },d);
 }
