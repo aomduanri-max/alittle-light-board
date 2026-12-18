@@ -579,23 +579,29 @@ function sync(list,kind){
 }
 
 /* ---------- โหมดจอใหญ่: ข้อความล่าสุดเด่นมุมขวาล่าง + กระดานเลื่อนเองช้า ๆ วนกลับขึ้นบน ---------- */
-var spotIdx=0;
+var spotIdx=0, spotT1=0, spotT2=0, spotCurNew=false;
 function spotNext(){
-  if(!SCREEN||spotBusy)return;
-  var n=spotQ.shift();                 /* ข้อความใหม่ขึ้นก่อน */
+  if(!SCREEN)return;
+  if(spotBusy){
+    /* มีข้อความใหม่เข้ามาขณะที่กำลังวนโชว์ข้อความเก่า ให้ขัดจังหวะแล้วโชว์ข้อความใหม่ทันที */
+    if(spotQ.length&&!spotCurNew){clearTimeout(spotT1);clearTimeout(spotT2);spotBusy=false}
+    else return;
+  }
+  var n=spotQ.shift(), isNew=!!n;     /* ข้อความใหม่ขึ้นก่อน */
   if(!n&&notes.length){                /* ไม่มีข้อความใหม่ ก็วนโชว์ทั้งหมด */
     n=notes[notes.length-1-(spotIdx++%notes.length)];
   }
   if(!n)return;
-  spotBusy=true;
+  spotBusy=true;spotCurNew=isNew;
   spot.style.backgroundColor=n.color||COLORS[0];
   spot.querySelector('p').textContent=n.text;
   spot.querySelector('.by').textContent='— '+n.name;
   spot.classList.add('show');
-  setTimeout(function(){
+  var hold=spotQ.length>2?1800:3000;   /* ถ้ามีข้อความใหม่ค้างคิวเยอะ ให้โชว์เร็วขึ้นจะได้ไม่ช้า */
+  spotT1=setTimeout(function(){
     spot.classList.remove('show');
-    setTimeout(function(){spotBusy=false;spotNext()},500);
-  },3000);                             /* 3000 = 3 วินาที */
+    spotT2=setTimeout(function(){spotBusy=false;spotNext()},500);
+  },hold);
 }
 var SPEED=26, pos=0, holdUntil=0, lastTs=0, endAt=0, jumping=false;
 ['wheel','touchstart','pointerdown','keydown'].forEach(function(ev){
