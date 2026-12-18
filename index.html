@@ -570,7 +570,7 @@ function sync(list,kind){
   }
   var w=els.get('welcome');
   if(!list.length&&!w){
-    var wl=makeNote({id:'welcome',name:'8Mind & Hi',text:'ยังไม่มีข้อความ มาเป็นคนแรกที่ส่งกำลังใจให้เพื่อน ๆ กันนะ',color:COLORS[0]});
+    var wl=makeNote({id:'welcome',name:'Hi & 8Mind',text:'ยังไม่มีข้อความมาที่ส่งกำลังใจให้เพื่อน ๆ กันนะ',color:COLORS[0]});
     wl.classList.add('enter');els.set('welcome',wl);cols.appendChild(wl);
   }else if(list.length&&w){w.remove();els.delete('welcome')}
   if(kind==='own')wall.scrollTo({top:0,behavior:'smooth'});
